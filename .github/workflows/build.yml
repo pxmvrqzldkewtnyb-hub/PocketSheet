@@ -1,0 +1,35 @@
+name: Build PocketSheet GB
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up GBDK-2020
+        uses: docker://ghcr.io/gbdk-2020/gbdk-2020:latest
+
+      - name: Compile Game Boy ROM
+        run: |
+          lcc -o PocketSheet.gb main.c
+          test -s PocketSheet.gb
+        shell: bash
+
+      - name: Upload ROM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketSheet-GB-ROM
+          path: PocketSheet.gb
+          if-no-files-found: error
+          retention-days: 14
